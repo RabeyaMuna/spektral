@@ -1,21 +1,31 @@
 name: Run examples
 
-on: [push, pull_request]
+on: push
 
 jobs:
   build:
 
     runs-on: ubuntu-latest
 
+    services:
+
+      pypi_wayback:
+
+        image: ghcr.io/waleko/pypi-wayback
+
+        ports:
+
+        - 8629:8080
+
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v2
     - name: Set up Python 3.11
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v2
       with:
         python-version: 3.11
     - name: Install dependencies
       run: |
-        pip install ogb matplotlib "scipy<1.14" "networkx<3" "tensorflow<2.14"
+        pip install ogb matplotlib
     - name: Install Spektral
       run: |
         pip install .
@@ -44,3 +54,7 @@ jobs:
           python $f
         done
         cd ..
+
+env:
+  PIP_INDEX_URL: http://localhost:8629/2024-01-21
+  UV_INDEX_URL: http://localhost:8629/2024-01-21
